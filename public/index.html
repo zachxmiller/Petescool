@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PETE — Certified Legend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #06060c;
+    --ink: #f4f1ff;
+    --muted: #9a96b8;
+    --c1: #ff2e7e;   /* hot pink */
+    --c2: #ff7a18;   /* orange */
+    --c3: #18e0ff;   /* cyan */
+    --c4: #8a5cff;   /* violet */
+    --c5: #2bff88;   /* lime */
+    --edge: rgba(255,255,255,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Outfit", sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  ::selection { background: var(--c1); color: #fff; }
+
+  /* ---------- Animated aurora background ---------- */
+  .aurora { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+  .blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(90px); opacity: 0.55; mix-blend-mode: screen;
+    animation: drift 22s ease-in-out infinite;
+  }
+  .b1 { width: 55vw; height: 55vw; background: var(--c1); top: -10%; left: -8%; animation-delay: 0s; }
+  .b2 { width: 48vw; height: 48vw; background: var(--c3); top: 30%; right: -12%; animation-delay: -6s; }
+  .b3 { width: 42vw; height: 42vw; background: var(--c4); bottom: -15%; left: 20%; animation-delay: -11s; }
+  .b4 { width: 38vw; height: 38vw; background: var(--c2); top: 50%; left: 35%; animation-delay: -16s; }
+
+  @keyframes drift {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%     { transform: translate(8vw,-6vh) scale(1.15); }
+    66%     { transform: translate(-6vw,7vh) scale(0.9); }
+  }
+
+  /* film grain overlay */
+  .grain {
+    position: fixed; inset: -200%; z-index: -1; pointer-events: none; opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation: grainshift 0.6s steps(2) infinite;
+  }
+  @keyframes grainshift { 0%{transform:translate(0,0)} 50%{transform:translate(-3%,2%)} 100%{transform:translate(2%,-1%)} }
+
+  /* ---------- Custom cursor ---------- */
+  .cursor-dot, .cursor-ring { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; border-radius: 50%; }
+  .cursor-dot { width: 7px; height: 7px; background: var(--c3); transform: translate(-50%,-50%); }
+  .cursor-ring {
+    width: 38px; height: 38px; border: 1.5px solid rgba(255,255,255,0.55);
+    transform: translate(-50%,-50%); transition: width .25s, height .25s, border-color .25s, background .25s;
+  }
+  .cursor-ring.hot { width: 64px; height: 64px; border-color: var(--c1); background: rgba(255,46,126,0.12); }
+  @media (hover: none) { body { cursor: auto; } .cursor-dot,.cursor-ring { display: none; } }
+
+  /* ---------- Layout ---------- */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 32px; backdrop-filter: blur(6px);
+  }
+  nav .logo { font-family: "Unbounded"; font-weight: 900; letter-spacing: -0.02em; font-size: 1.1rem; }
+  nav .logo span { color: var(--c3); }
+  nav .links { display: flex; gap: 26px; font-size: 0.85rem; color: var(--muted); }
+  nav .links a { color: inherit; text-decoration: none; transition: color .2s; }
+  nav .links a:hover { color: var(--ink); }
+  @media (max-width: 640px){ nav .links { display: none; } }
+
+  /* ---------- Hero ---------- */
+  header { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  .eyebrow {
+    font-family: "Instrument Serif"; font-style: italic; font-size: 1.5rem; color: var(--c3);
+    margin-bottom: 0.5rem; opacity: 0; animation: rise .9s .2s forwards;
+  }
+  .mega {
+    font-family: "Unbounded"; font-weight: 900; line-height: 0.86;
+    font-size: clamp(4.5rem, 22vw, 18rem); letter-spacing: -0.04em;
+    background: linear-gradient(110deg, var(--c1), var(--c2), var(--c5), var(--c3), var(--c4), var(--c1));
+    background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shift 8s linear infinite, rise 1s .35s backwards;
+  }
+  @keyframes shift { to { background-position: 300% 50%; } }
+  .subline {
+    margin-top: 1.6rem; font-size: clamp(1rem,2.4vw,1.5rem); max-width: 40ch; color: var(--muted);
+    opacity: 0; animation: rise .9s .6s forwards;
+  }
+  .subline b { color: var(--ink); font-weight: 600; }
+  .cta-row { margin-top: 2.4rem; display: flex; gap: 16px; flex-wrap: wrap; opacity: 0; animation: rise .9s .8s forwards; }
+  .btn {
+    font-family: "Outfit"; font-weight: 600; font-size: 0.95rem; padding: 14px 28px; border-radius: 100px;
+    text-decoration: none; color: #07060c; background: var(--ink); border: none; transition: transform .25s, box-shadow .25s;
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(255,46,126,0.35); }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+  .btn.ghost:hover { border-color: var(--c3); box-shadow: 0 12px 40px rgba(24,224,255,0.25); }
+
+  .scroll-hint { position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%); color: var(--muted); font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{ transform: translate(-50%,0); opacity:.5 } 50%{ transform: translate(-50%,8px); opacity:1 } }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- Marquee ---------- */
+  .marquee { overflow: hidden; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); padding: 18px 0; white-space: nowrap; }
+  .marquee .track { display: inline-block; animation: scroll 24s linear infinite; }
+  .marquee span { font-family: "Unbounded"; font-weight: 700; font-size: 1.6rem; margin: 0 1.5rem; color: transparent; -webkit-text-stroke: 1px var(--muted); }
+  .marquee span.fill { color: var(--ink); -webkit-text-stroke: 0; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* ---------- Sections ---------- */
+  section { padding: 120px 0; position: relative; }
+  .tag { font-family: "Instrument Serif"; font-style: italic; font-size: 1.4rem; color: var(--c1); }
+  .h2 { font-family: "Unbounded"; font-weight: 700; font-size: clamp(2rem,5vw,3.6rem); letter-spacing: -0.03em; margin: 0.4rem 0 2.5rem; line-height: 1; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+  @media (max-width: 820px){ .stats { grid-template-columns: repeat(2,1fr); } }
+  .stat { padding: 28px 22px; border: 1px solid var(--edge); border-radius: 18px; background: rgba(255,255,255,0.02); }
+  .stat .num { font-family: "Unbounded"; font-weight: 900; font-size: 2.8rem; line-height: 1;
+    background: linear-gradient(120deg,var(--c3),var(--c5)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat .lbl { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+
+  /* feature cards */
+  .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+  @media (max-width: 900px){ .grid { grid-template-columns: 1fr; } }
+  .card {
+    position: relative; padding: 34px 30px; border-radius: 22px; border: 1px solid var(--edge);
+    background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+    overflow: hidden; transition: transform .15s ease-out;
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(400px circle at var(--mx,50%) var(--my,50%), rgba(255,46,126,0.18), transparent 60%);
+  }
+  .card:hover::before { opacity: 1; }
+  .card .icon { font-size: 2.2rem; margin-bottom: 16px; display: block; }
+  .card h3 { font-family: "Unbounded"; font-weight: 700; font-size: 1.25rem; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .card p { color: var(--muted); line-height: 1.6; font-size: 0.98rem; }
+
+  /* timeline */
+  .timeline { position: relative; padding-left: 28px; border-left: 2px solid var(--edge); }
+  .moment { position: relative; padding: 0 0 42px 28px; }
+  .moment::before {
+    content: ""; position: absolute; left: -37px; top: 4px; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--c2); box-shadow: 0 0 0 5px rgba(255,122,24,0.18);
+  }
+  .moment .yr { font-family: "Unbounded"; font-weight: 700; color: var(--c3); font-size: 0.9rem; letter-spacing: 0.1em; }
+  .moment h4 { font-size: 1.3rem; margin: 4px 0 8px; }
+  .moment p { color: var(--muted); line-height: 1.6; max-width: 56ch; }
+
+  /* quote */
+  .quote { text-align: center; max-width: 800px; margin: 0 auto; }
+  .quote p { font-family: "Instrument Serif"; font-size: clamp(1.6rem,4vw,2.8rem); line-height: 1.25; font-style: italic; }
+  .quote .by { font-family: "Outfit"; color: var(--muted); margin-top: 1.4rem; font-style: normal; font-size: 1rem; }
+
+  /* footer cta */
+  footer { padding: 130px 0 90px; text-align: center; }
+  footer .big {
+    font-family: "Unbounded"; font-weight: 900; font-size: clamp(2.4rem,9vw,6rem); letter-spacing: -0.04em; line-height: 1;
+    background: linear-gradient(110deg,var(--c1),var(--c4),var(--c3)); background-size: 200%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shift 6s linear infinite;
+  }
+  footer .credit { color: var(--muted); margin-top: 28px; font-size: 0.85rem; }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+  <div class="aurora">
+    <div class="blob b1"></div><div class="blob b2"></div>
+    <div class="blob b3"></div><div class="blob b4"></div>
+  </div>
+  <div class="grain"></div>
+  <div class="cursor-ring"></div>
+  <div class="cursor-dot"></div>
+
+  <nav>
+    <div class="logo">PETE<span>.</span></div>
+  </nav>
+
+  <header class="wrap">
+    <div class="eyebrow">ladies and gentlemen, introducing…</div>
+    <h1 class="mega">PETE</h1>
+    <p class="subline">A <b>scientifically verified</b> legend. Equal parts charm, chaos, and impossible good vibes. You're not ready.</p>
+    <div class="cta-row">
+      <a href="#why" class="btn" data-hot>See the evidence</a>
+      <a href="#fans" class="btn ghost" data-hot>Read the reviews</a>
+    </div>
+    <div class="scroll-hint">scroll for greatness</div>
+  </header>
+
+  <div class="marquee">
+    <div class="track">
+      <span class="fill">CERTIFIED LEGEND</span><span>★</span><span>ICONIC</span><span>★</span><span class="fill">UNDEFEATED</span><span>★</span><span>ONE OF ONE</span><span>★</span>
+      <span class="fill">CERTIFIED LEGEND</span><span>★</span><span>ICONIC</span><span>★</span><span class="fill">UNDEFEATED</span><span>★</span><span>ONE OF ONE</span><span>★</span>
+    </div>
+  </div>
+
+  <section id="stats" class="wrap">
+    <div class="reveal"><span class="tag">by the numbers</span>
+    <h2 class="h2">The Pete metrics</h2></div>
+    <div class="stats">
+      <div class="stat reveal"><div class="num" data-count="100">0</div><div class="lbl">% certified cool</div></div>
+      <div class="stat reveal"><div class="num" data-count="9999">0</div><div class="lbl">vibes per minute</div></div>
+      <div class="stat reveal"><div class="num" data-count="42">0</div><div class="lbl">legendary stories</div></div>
+      <div class="stat reveal"><div class="num" data-count="0">0</div><div class="lbl">bad days, ever</div></div>
+    </div>
+  </section>
+
+  <section id="why" class="wrap">
+    <div class="reveal"><span class="tag">the evidence</span>
+    <h2 class="h2">Why Pete is undeniably cool</h2></div>
+    <div class="grid">
+      <div class="card reveal"><span class="icon">⚡</span><h3>Effortlessly Magnetic</h3><p>Walks into a room and the energy just… shifts. People gravitate. It's basically physics at this point.</p></div>
+      <div class="card reveal"><span class="icon">🎯</span><h3>Always Clutch</h3><p>When it matters most, Pete delivers. Calm under pressure, sharp when it counts, never misses the moment.</p></div>
+      <div class="card reveal"><span class="icon">🔥</span><h3>Unreasonably Talented</h3><p>Good at things he shouldn't be good at yet. Picks up skills like other people pick up snacks.</p></div>
+      <div class="card reveal"><span class="icon">😎</span><h3>Cooler Than You</h3><p>And cooler than me. We've run the tests. The results were conclusive and frankly a little upsetting.</p></div>
+      <div class="card reveal"><span class="icon">💛</span><h3>The Best Hang</h3><p>Genuinely the friend you want in the group chat, on the trip, and in your corner. A real one.</p></div>
+      <div class="card reveal"><span class="icon">🚀</span><h3>Built Different</h3><p>Same ingredients as everyone else, somehow a completely different recipe. We don't question it anymore.</p></div>
+    </div>
+  </section>
+
+  <section id="legend" class="wrap">
+    <div class="reveal"><span class="tag">the lore</span>
+    <h2 class="h2">Moments of pure legend</h2></div>
+    <div class="timeline">
+      <div class="moment reveal"><div class="yr">THE ORIGIN</div><h4>Pete arrives</h4><p>The world was normal. Then it wasn't. Sources say the vibes have never recovered, and honestly, good.</p></div>
+      <div class="moment reveal"><div class="yr">THE BREAKOUT</div><h4>That one time</h4><p>You know the story. Everyone tells it differently and somehow every version makes Pete cooler.</p></div>
+      <div class="moment reveal"><div class="yr">THE PEAK</div><h4>Absolute icon status</h4><p>Reached a level of cool so high it had to be re-measured with new equipment. Studies are ongoing.</p></div>
+      <div class="moment reveal"><div class="yr">TODAY</div><h4>Still that guy</h4><p>No signs of slowing down. If anything, the legend keeps compounding. Stay tuned, it gets better.</p></div>
+    </div>
+  </section>
+
+  <section id="fans" class="wrap">
+    <div class="quote reveal">
+      <span class="tag">unsolicited reviews</span>
+      <p>“I came to write a normal testimonial and left a changed person. Pete is, without exaggeration, the coolest.”</p>
+      <div class="by">— literally everyone who's ever met him</div>
+    </div>
+  </section>
+
+  <footer class="wrap">
+    <div class="reveal">
+      <div class="big">PETE RULES</div>
+      <p class="credit">A monument to one extremely cool friend. Built with admiration (and a slightly unhealthy amount of gradients).</p>
+    </div>
+  </footer>
+
+<script>
+  // ---- custom cursor ----
+  const dot = document.querySelector('.cursor-dot');
+  const ring = document.querySelector('.cursor-ring');
+  let rx = 0, ry = 0, dx = 0, dy = 0;
+  window.addEventListener('mousemove', e => {
+    dx = e.clientX; dy = e.clientY;
+    dot.style.left = dx + 'px'; dot.style.top = dy + 'px';
+  });
+  (function loop(){ rx += (dx-rx)*0.18; ry += (dy-ry)*0.18; ring.style.left = rx+'px'; ring.style.top = ry+'px'; requestAnimationFrame(loop); })();
+  document.querySelectorAll('a, button, [data-hot], .card').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hot'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hot'));
+  });
+
+  // ---- scroll reveal ----
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 6) * 0.07 + 's'; io.observe(el); });
+
+  // ---- card tilt + glow tracking ----
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--mx', px*100 + '%');
+      card.style.setProperty('--my', py*100 + '%');
+      card.style.transform = `perspective(700px) rotateX(${(0.5-py)*8}deg) rotateY(${(px-0.5)*8}deg) translateY(-4px)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  });
+
+  // ---- count-up stats ----
+  const counters = document.querySelectorAll('[data-count]');
+  const cio = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target, target = +el.dataset.count; let cur = 0;
+      const step = Math.max(1, Math.ceil(target/60));
+      const t = setInterval(() => { cur += step; if (cur >= target){ cur = target; clearInterval(t); } el.textContent = cur.toLocaleString(); }, 22);
+      cio.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => cio.observe(c));
+</script>
+</body>
+</html>
